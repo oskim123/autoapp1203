@@ -1,0 +1,19 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Generated outputs & OS temp files
+output/*.docx
+output/*.xlsx
+!output/.gitkeep
+~$*.xlsx
+~$*.docx
+.DS_Store
+Thumbs.db
+
+# Secrets (never commit)
+.streamlit/secrets.toml
+.env
