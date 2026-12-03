@@ -16,9 +16,7 @@ from report_engine import (
     discover_excel_files,
     generate_excel_report,
     generate_word_report,
-    load_github_sample,
     load_sources,
-    list_github_repository_files,
     unique_output_path,
 )
 
@@ -84,48 +82,9 @@ with st.sidebar:
     attainment_target = st.number_input("생산 달성률 목표 (%)", min_value=0.0, max_value=500.0, value=100.0, step=1.0)
     defect_limit = st.number_input("허용 불량률 (%)", min_value=0.0, max_value=100.0, value=2.0, step=0.1)
 
-
-@st.cache_data(ttl=300)
-def _github_files() -> list[dict[str, object]]:
-    return list_github_repository_files()
-
-
-st.subheader("GitHub 저장소 파일")
-if st.button("파일 목록 새로고침", key="refresh_github_files"):
-    _github_files.clear()
-try:
-    github_files = _github_files()
-    if github_files:
-        github_table = pd.DataFrame(github_files)
-        github_table["크기"] = github_table["크기(bytes)"].map(
-            lambda size: f"{size / 1024:.1f} KB" if size >= 1024 else f"{size} B"
-        )
-        st.dataframe(
-            github_table[["파일", "크기", "다운로드"]],
-            column_config={
-                "다운로드": st.column_config.LinkColumn(
-                    "파일 열기 / 다운로드",
-                    display_text="열기 / 다운로드",
-                )
-            },
-            use_container_width=True,
-            hide_index=True,
-        )
-    else:
-        st.info("GitHub 저장소에 표시할 파일이 없습니다.")
-except (OSError, TimeoutError, ValueError) as exc:
-    st.error(f"GitHub 파일 목록을 불러오지 못했습니다: {exc}")
-
-if st.button("GitHub 실습 엑셀 불러오기", type="primary"):
-    try:
-        with st.spinner("GitHub의 실습용 엑셀을 불러오고 있습니다..."):
-            st.session_state["load_result"] = load_github_sample()
-    except (OSError, TimeoutError, ValueError) as exc:
-        st.error(f"GitHub 실습자료를 불러오지 못했습니다: {exc}")
-
 load_result = st.session_state.get("load_result")
 if load_result is None or load_result.data.empty:
-    st.info("엑셀 파일을 업로드하거나 ‘GitHub 실습자료 불러오기’를 누르세요.")
+    st.info("엑셀 파일을 업로드하거나 로컬 모드에서 input 폴더를 불러오세요.")
     if load_result is not None and not load_result.issues.empty:
         st.subheader("데이터 검증 결과")
         st.dataframe(load_result.issues, use_container_width=True, hide_index=True)
